@@ -292,8 +292,8 @@ export default function App() {
           snapshot.phase === 'final' ? 'opacity-0' : 'opacity-100'
         }`}
       >
-        <p className="font-display text-[10.5px] sm:text-[11.5px] tracking-[0.18em] text-[#F8FAFC]/46">
-          Made with <span className="text-[#FFD700]">♥</span> by Samarth Patel
+        <p className="font-display text-[10.5px] sm:text-[11.5px] tracking-[0.18em] text-[#F8FAFC]/48">
+          Made with <span className="text-[#FFD700]">♥</span> for a brighter 2027
         </p>
       </footer>
     </div>

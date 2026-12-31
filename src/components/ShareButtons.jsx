@@ -165,7 +165,7 @@ export default function ShareButtons({ greetingName = '', onReplay }) {
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
                 maxLength={32}
-                placeholder="Enter name (e.g. Priya)"
+                placeholder="Enter a name (optional)"
                 className="flex-1 rounded-xl bg-[#06040D]/85 border border-white/15 focus:border-[#FFD700]/60 px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#F8FAFC]/35 outline-none"
               />
               <button

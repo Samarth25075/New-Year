@@ -38,28 +38,28 @@ export default function GreetingMessage({
           }}
         />
 
-        <p className="text-[12.2px] sm:text-[13.8px] leading-[1.55] sm:leading-[1.62] text-[#F8FAFC]/88 font-light">
-          May 2027 bring you the courage to chase your dreams, the strength to
-          overcome every challenge, and the happiness you truly deserve.
+        <p className="text-[12.2px] sm:text-[13.8px] leading-[1.58] sm:leading-[1.64] text-[#F8FAFC]/90 font-light">
+          May 2027 wrap you in love, fill your heart with quiet joy, and give
+          you the courage to chase every dream that sets your soul alight.
         </p>
 
-        <p className="text-[12.2px] sm:text-[13.8px] leading-[1.55] sm:leading-[1.62] text-[#F8FAFC]/84 font-light">
-          May every sunrise bring hope, every sunset bring peace, and every
-          moment become a beautiful memory.
+        <p className="text-[12.2px] sm:text-[13.8px] leading-[1.58] sm:leading-[1.64] text-[#F8FAFC]/86 font-light">
+          May every sunrise bring fresh hope, every sunset bring gentle peace,
+          and every heartbeat turn into a memory worth treasuring forever.
         </p>
 
-        <p className="text-[12.2px] sm:text-[13.8px] leading-[1.55] sm:leading-[1.62] text-[#F8FAFC]/92 font-normal">
-          Here&apos;s to new beginnings, unforgettable memories and the best
-          version of ourselves.
+        <p className="text-[12.2px] sm:text-[13.8px] leading-[1.58] sm:leading-[1.64] text-[#F8FAFC]/94 font-normal">
+          Here&apos;s to kind souls, warm laughter, deeper love, and the
+          brightest, most beautiful chapter of our lives.
         </p>
 
         <div className="pt-1.5 flex items-center justify-center gap-2 text-xs sm:text-[13px]">
-          <span className="h-px w-6 bg-gradient-to-r from-transparent to-[#FFD700]/60" />
-          <span className="font-sora text-[#FFE885]/90">With love,</span>
-          <span className="font-display font-medium tracking-[0.05em] text-[#F8FAFC]">
-            Samarth Patel
+          <span className="h-px w-6 bg-gradient-to-r from-transparent to-[#FFD700]/65" />
+          <span className="font-sora text-[#FFE885]/95 tracking-[0.04em]">
+            With endless love &amp; warmest wishes
           </span>
-          <span className="h-px w-6 bg-gradient-to-l from-transparent to-[#FFD700]/60" />
+          <span className="text-[#FFD700]" aria-hidden="true">♥</span>
+          <span className="h-px w-6 bg-gradient-to-l from-transparent to-[#FFD700]/65" />
         </div>
       </div>
 

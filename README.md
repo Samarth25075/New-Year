@@ -9,7 +9,7 @@ An interactive, cinematic New Year 2027 countdown and celebration website featur
 - **3D Deep-Space Environment (`GalaxyBackground`):** React Three Fiber starfield, layered purple/blue/gold nebula clouds, shooting stars, distant glowing horizon, mouse/touch parallax, gravitational collapse in the final second, and a lightweight Canvas 2D fallback when WebGL is unavailable.
 - **Final 10-Second Transformation:** Full-screen pulse, expanding energy waves, screen shake, rising glow, escalating heartbeat audio, and gravitational collapse vortex.
 - **Midnight Celebration Choreography (`0.0s → 3.5s`):** Golden burst → shockwave → `6` shatters into glowing metallic fragments and reforms into `7` → multicoloured fireworks → golden confetti → 3D metallic `HAPPY NEW YEAR 2027` → heartfelt message.
-- **Interactive Celebration:** Click/tap anywhere to launch fireworks, **Make a Wish ✨** modal (private, localStorage-only, ascending particle burst), personalized URL greetings (`?name=Priya`), WhatsApp share, copy link, native share, and replay.
+- **Interactive Celebration:** Click/tap anywhere to launch fireworks, **Make a Wish ✨** modal (private, localStorage-only, ascending particle burst), personalized URL greetings (`?name=Friend`), WhatsApp share, copy link, native share, and replay.
 - **Procedural Web Audio Engine:** Space ambience, countdown ticks, collapse riser, midnight boom, firework pops, wish chime, and uplifting celebration music loop — no external audio dependencies.
 
 ## Development
@@ -24,8 +24,8 @@ npm run dev
 - Normal live IST countdown: `http://localhost:5173/`
 - Simulated 15-second countdown into full celebration: `http://localhost:5173/?preview=true`
 - Immediate celebration view: `http://localhost:5173/?celebrate=true`
-- Personalized greeting: `http://localhost:5173/?name=Priya`
-- Personalized celebration preview: `http://localhost:5173/?celebrate=true&name=Priya`
+- Personalized greeting: `http://localhost:5173/?name=Friend`
+- Personalized celebration preview: `http://localhost:5173/?celebrate=true&name=Friend`
 
 > **Note:** Shared links generated inside the app automatically strip `preview` and `celebrate` parameters.
 
@@ -65,4 +65,4 @@ npx netlify-cli deploy --prod --dir=dist
 
 ---
 
-Made with ♥ by Samarth Patel
+Made with ♥ for a brighter 2027
