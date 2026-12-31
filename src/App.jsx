@@ -194,7 +194,7 @@ export default function App() {
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#030305] text-[#F8FAFC]"
+      className="relative min-h-[100dvh] w-full bg-[#030305] text-[#F8FAFC]"
       onClick={handleBackgroundClick}
     >
       {/* Opening cinematic loader (< 3s) */}
@@ -202,6 +202,9 @@ export default function App() {
 
       {/* Full-screen 3D Galaxy & Nebulas (with lightweight Canvas 2D fallback) */}
       <GalaxyBackground phase={snapshot.phase} remainingMsRef={remainingMsRef} />
+
+      {/* Rich cosmic nebula aurora & subtle luxury micro-dot texture */}
+      <div className="cosmic-texture" aria-hidden="true" />
 
       {/* Realistic Canvas Fireworks */}
       <FireworksCanvas
@@ -283,13 +286,13 @@ export default function App() {
         onWishSent={handleWishSent}
       />
 
-      {/* Subtle Bottom Signature */}
+      {/* Subtle Bottom Signature — always anchored cleanly at bottom without causing scroll */}
       <footer
-        className={`relative z-20 w-full py-5 safe-pad-bottom text-center transition-opacity duration-700 ${
-          snapshot.phase === 'final' ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        } ${snapshot.phase === 'counting' ? 'fixed bottom-0 inset-x-0 pointer-events-none' : ''}`}
+        className={`fixed bottom-0 inset-x-0 z-20 py-2.5 sm:py-3 safe-pad-bottom text-center pointer-events-none transition-opacity duration-700 ${
+          snapshot.phase === 'final' ? 'opacity-0' : 'opacity-100'
+        }`}
       >
-        <p className="font-display text-[11px] sm:text-xs tracking-[0.18em] text-[#F8FAFC]/46">
+        <p className="font-display text-[10.5px] sm:text-[11.5px] tracking-[0.18em] text-[#F8FAFC]/46">
           Made with <span className="text-[#FFD700]">♥</span> by Samarth Patel
         </p>
       </footer>

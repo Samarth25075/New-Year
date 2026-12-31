@@ -249,7 +249,7 @@ export default function YearTransformation({
   }, [showMorph, sequenceKey, reducedMotion]);
 
   return (
-    <div className="relative z-20 min-h-[100dvh] w-full flex flex-col items-center justify-center px-4 sm:px-6 pt-16 pb-24 text-center">
+    <div className="relative z-20 min-h-[100dvh] w-full flex flex-col items-center justify-center px-3.5 sm:px-6 pt-11 pb-11 sm:pt-8 sm:pb-10 text-center">
       {/* 0.0s: Brilliant brief golden light burst */}
       {showFlash && !reducedMotion && (
         <div
@@ -309,9 +309,9 @@ export default function YearTransformation({
         </div>
       )}
 
-      {/* 2.5s+: Enormous luxurious 3D metallic golden HAPPY NEW YEAR / 2027 */}
+      {/* 2.5s+: Compact single-viewport luxurious 3D metallic golden HAPPY NEW YEAR / 2027 */}
       <div
-        className={`w-full max-w-4xl mx-auto transition-all duration-1000 ease-out ${
+        className={`w-full max-w-3xl mx-auto flex flex-col items-center justify-center transition-all duration-1000 ease-out ${
           showHeading
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 translate-y-6 scale-95 pointer-events-none'
@@ -319,53 +319,61 @@ export default function YearTransformation({
       >
         {/* Personalized greeting line when ?name= is present */}
         {greetingName ? (
-          <div className="mb-3 sm:mb-4 inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-1.5 glass-panel-gold text-xs sm:text-sm font-sora font-medium text-[#FFF4C2] shadow-[0_0_30px_rgba(255,215,0,0.2)]">
-            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFD700] shrink-0" />
+          <div className="mb-1.5 inline-flex items-center gap-2 rounded-full px-3.5 py-1 glass-panel-gold text-[11px] sm:text-xs font-sora font-medium text-[#FFF4C2] shadow-[0_0_24px_rgba(255,215,0,0.2)]">
+            <Sparkles className="w-3.5 h-3.5 text-[#FFD700] shrink-0" />
             <span>Happy New Year, {greetingName}!</span>
           </div>
         ) : (
-          <div className="flex items-center justify-center gap-3 mb-2 sm:mb-3">
-            <span className="h-px w-8 sm:w-14 bg-gradient-to-r from-transparent to-[#FFD700]/70" />
-            <span className="font-display text-[11px] sm:text-xs font-medium uppercase tracking-[0.42em] text-[#FFE885]/85">
+          <div className="flex items-center justify-center gap-2.5 mb-1">
+            <span className="h-px w-7 sm:w-12 bg-gradient-to-r from-transparent to-[#FFD700]/75" />
+            <span className="font-display text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.38em] text-[#FFE885]/88">
               A NEW BEGINNING
             </span>
-            <span className="h-px w-8 sm:w-14 bg-gradient-to-l from-transparent to-[#FFD700]/70" />
+            <span className="h-px w-7 sm:w-12 bg-gradient-to-l from-transparent to-[#FFD700]/75" />
           </div>
         )}
 
         <h1
           className="font-display font-semibold uppercase tracking-[0.26em] sm:tracking-[0.34em] text-[#F8FAFC]"
           style={{
-            fontSize: 'clamp(1.25rem, 4.2vw, 2.5rem)',
+            fontSize: 'clamp(1rem, 2.8vw, 1.85rem)',
             textShadow:
-              '0 0 28px rgba(255,215,0,0.38), 0 0 58px rgba(139,92,246,0.28), 0 4px 20px rgba(0,0,0,0.8)',
+              '0 0 24px rgba(255,215,0,0.4), 0 0 50px rgba(139,92,246,0.28), 0 4px 18px rgba(0,0,0,0.85)',
           }}
         >
           HAPPY NEW YEAR
         </h1>
 
-        <div className="relative my-1 sm:my-2 md:my-3 select-none inline-block">
-          {/* Luminous champagne radial backdrop */}
+        <div className="relative my-0.5 sm:my-1 select-none inline-block">
+          {/* Luminous champagne radial backdrop + anamorphic flare */}
           <div
-            className="absolute inset-0 -inset-x-12 blur-3xl opacity-60 pointer-events-none"
+            className="absolute inset-0 -inset-x-10 blur-3xl opacity-65 pointer-events-none"
             style={{
               background:
-                'radial-gradient(ellipse at 50% 52%, rgba(255,215,0,0.36) 0%, rgba(139,92,246,0.24) 48%, transparent 74%)',
+                'radial-gradient(ellipse at 50% 52%, rgba(255,215,0,0.38) 0%, rgba(139,92,246,0.26) 48%, transparent 74%)',
+            }}
+            aria-hidden="true"
+          />
+          <div
+            className="anamorphic-flare"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent 0%, rgba(255,215,0,0.35) 28%, rgba(255,245,190,0.85) 50%, rgba(255,215,0,0.35) 72%, transparent 100%)',
             }}
             aria-hidden="true"
           />
           <div className="metal-3d-wrap">
             <span
-              className="metal-gold-depth font-sora font-bold leading-[0.95] tracking-[-0.04em]"
-              style={{ fontSize: 'clamp(5.2rem, 23vw, 13.8rem)' }}
+              className="metal-gold-depth font-sora font-bold leading-[0.94] tracking-[-0.04em]"
+              style={{ fontSize: 'clamp(3.75rem, 12.5vw, 7.2rem)' }}
               aria-hidden="true"
             >
               2027
             </span>
             <span
-              className="metal-gold-2027 relative z-10 block font-sora font-bold leading-[0.95] tracking-[-0.04em]"
+              className="metal-gold-2027 relative z-10 block font-sora font-bold leading-[0.94] tracking-[-0.04em]"
               data-text="2027"
-              style={{ fontSize: 'clamp(5.2rem, 23vw, 13.8rem)' }}
+              style={{ fontSize: 'clamp(3.75rem, 12.5vw, 7.2rem)' }}
             >
               2027
             </span>
