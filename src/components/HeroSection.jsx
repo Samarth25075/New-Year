@@ -124,10 +124,10 @@ export default function HeroSection({ snapshot, greetingName, visible = true }) 
         seconds={snapshot.seconds}
       />
 
-      {/* Exact target metadata */}
+      {/* Celebration destination label */}
       <div className="mt-7 sm:mt-9 flex items-center gap-2.5 text-[10.5px] sm:text-xs font-display uppercase tracking-[0.26em] sm:tracking-[0.34em] text-[#F8FAFC]/58">
         <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#FFD700] shadow-[0_0_8px_#FFD700]" />
-        <span>01 JANUARY 2027 • 12:00 AM IST</span>
+        <span>WELCOME 2027 • A NEW BEGINNING</span>
       </div>
     </main>
   );

@@ -12,11 +12,9 @@ import WishModal from './components/WishModal';
 import YearTransformation from './components/YearTransformation';
 import { getGreetingNameFromUrl } from './utils/name';
 import {
-  PREVIEW_DURATION_MS,
-  TARGET_DATE_MS,
+  SESSION_COUNTDOWN_MS,
   computeCountdown,
   getModeFlags,
-  syncServerTimeOffset,
 } from './utils/time';
 import { usePrefersReducedMotion } from './utils/webgl';
 
@@ -25,70 +23,82 @@ export default function App() {
   const greetingName = useMemo(() => getGreetingNameFromUrl(), []);
   const reducedMotion = usePrefersReducedMotion();
 
-  // Compute exact target timestamp once for this page load
+  // Show cinematic opening intro unless ?celebrate=true or reduced motion
+  const [showIntro, setShowIntro] = useState(
+    () => !modeFlags.celebrate && !reducedMotion
+  );
+
+  // Per-visit countdown target — starts fresh when the visitor opens the link
+  // (holds at 15s during the short opening intro so they experience the full countdown!)
   const [targetMs, setTargetMs] = useState(() => {
     if (modeFlags.celebrate) return Date.now() - 1000;
-    if (modeFlags.preview) return Date.now() + PREVIEW_DURATION_MS;
-    return TARGET_DATE_MS;
+    if (!reducedMotion) return Date.now() + SESSION_COUNTDOWN_MS + 60_000;
+    return Date.now() + SESSION_COUNTDOWN_MS;
   });
 
-  const clockOffsetRef = useRef(0);
   const targetMsRef = useRef(targetMs);
   targetMsRef.current = targetMs;
 
-  const [snapshot, setSnapshot] = useState(() => computeCountdown(targetMs, 0));
+  const introActiveRef = useRef(showIntro);
+  introActiveRef.current = showIntro;
+
+  const getInitialSnapshot = () => {
+    if (modeFlags.celebrate) {
+      return computeCountdown(Date.now() - 1000);
+    }
+    return {
+      now: Date.now(),
+      remainingMs: SESSION_COUNTDOWN_MS,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: Math.round(SESSION_COUNTDOWN_MS / 1000),
+      finalSecond: 0,
+      phase: 'counting',
+    };
+  };
+
+  const [snapshot, setSnapshot] = useState(getInitialSnapshot);
   const remainingMsRef = useRef(snapshot.remainingMs);
   remainingMsRef.current = snapshot.remainingMs;
 
-  // Determine whether to skip opening loader (<15s remaining, already celebrating, or reduced motion)
-  const [showIntro, setShowIntro] = useState(() => {
-    if (modeFlags.celebrate || reducedMotion) return false;
-    const initialRemaining = computeCountdown(targetMs, 0).remainingMs;
-    return initialRemaining > 15_000;
-  });
-
   // Celebration choreography flags
-  const midnightTriggeredRef = useRef(
-    modeFlags.celebrate || computeCountdown(targetMs, 0).remainingMs <= 0
-  );
+  const midnightTriggeredRef = useRef(modeFlags.celebrate);
   const lastFinalSecondRef = useRef(0);
 
-  const [instantCelebrate, setInstantCelebrate] = useState(
-    () => modeFlags.celebrate || computeCountdown(targetMs, 0).remainingMs <= 0
-  );
-  const [fireworksActive, setFireworksActive] = useState(
-    () => modeFlags.celebrate || computeCountdown(targetMs, 0).remainingMs <= 0
-  );
-  const [confettiActive, setConfettiActive] = useState(
-    () => modeFlags.celebrate || computeCountdown(targetMs, 0).remainingMs <= 0
-  );
+  const [instantCelebrate, setInstantCelebrate] = useState(modeFlags.celebrate);
+  const [fireworksActive, setFireworksActive] = useState(modeFlags.celebrate);
+  const [confettiActive, setConfettiActive] = useState(modeFlags.celebrate);
   const [sequenceKey, setSequenceKey] = useState(1);
   const [wishOpen, setWishOpen] = useState(false);
 
   const audioRef = useRef(null);
   const fireworksRef = useRef(null);
 
-  // Sync optional same-origin server time offset in background (non-blocking)
-  useEffect(() => {
-    if (modeFlags.preview || modeFlags.celebrate) return;
-    let active = true;
-    syncServerTimeOffset().then((offset) => {
-      if (active && offset !== 0) {
-        clockOffsetRef.current = offset;
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [modeFlags.preview, modeFlags.celebrate]);
+  // Start the live countdown right as the opening intro finishes
+  const handleIntroComplete = useCallback(() => {
+    const freshTarget = Date.now() + SESSION_COUNTDOWN_MS;
+    introActiveRef.current = false;
+    targetMsRef.current = freshTarget;
+    midnightTriggeredRef.current = false;
+    lastFinalSecondRef.current = 0;
+    setShowIntro(false);
+    setTargetMs(freshTarget);
+    setSnapshot(computeCountdown(freshTarget));
+  }, []);
 
-  // Exact timestamp-driven requestAnimationFrame + visibilitychange loop
+  // Timestamp-driven requestAnimationFrame + visibilitychange loop
   useEffect(() => {
     let rafId = 0;
     let prevKey = '';
 
     const update = () => {
-      const snap = computeCountdown(targetMsRef.current, clockOffsetRef.current);
+      if (introActiveRef.current) {
+        rafId = requestAnimationFrame(update);
+        return;
+      }
+
+      const snap = computeCountdown(targetMsRef.current);
       remainingMsRef.current = snap.remainingMs;
 
       // Audio tick strictly on each new final second (10..1)
@@ -97,7 +107,7 @@ export default function App() {
         audioRef.current?.playTick(snap.finalSecond);
       }
 
-      // Midnight transition triggers strictly once per page load
+      // Celebration transition triggers strictly once per countdown run
       if (snap.phase === 'celebrating' && !midnightTriggeredRef.current) {
         midnightTriggeredRef.current = true;
         setInstantCelebrate(false);
@@ -116,7 +126,8 @@ export default function App() {
     };
 
     const handleWake = () => {
-      const snap = computeCountdown(targetMsRef.current, clockOffsetRef.current);
+      if (introActiveRef.current) return;
+      const snap = computeCountdown(targetMsRef.current);
       remainingMsRef.current = snap.remainingMs;
       setSnapshot(snap);
       if (snap.phase === 'celebrating' && !midnightTriggeredRef.current) {
@@ -158,26 +169,20 @@ export default function App() {
     }, 350);
   }, []);
 
-  const handleReplay = useCallback(() => {
-    setFireworksActive(false);
-    setConfettiActive(false);
-    setInstantCelebrate(false);
-    setSequenceKey((k) => k + 1);
-    audioRef.current?.playMidnightBoom();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  const handleRestartPreview = useCallback(() => {
-    const newTarget = Date.now() + PREVIEW_DURATION_MS;
+  const startFreshCountdown = useCallback(() => {
+    const newTarget = Date.now() + SESSION_COUNTDOWN_MS;
+    introActiveRef.current = false;
     targetMsRef.current = newTarget;
     midnightTriggeredRef.current = false;
     lastFinalSecondRef.current = 0;
+    setShowIntro(false);
     setTargetMs(newTarget);
     setInstantCelebrate(false);
     setFireworksActive(false);
     setConfettiActive(false);
     audioRef.current?.stopMusic();
-    setSnapshot(computeCountdown(newTarget, 0));
+    setSnapshot(computeCountdown(newTarget));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   // Click / tap anywhere during celebration launches a colorful firework
@@ -192,8 +197,8 @@ export default function App() {
       className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#030305] text-[#F8FAFC]"
       onClick={handleBackgroundClick}
     >
-      {/* Opening cinematic loader (< 3s, auto-skipped when <15s left or past midnight) */}
-      {showIntro && <IntroLoader onComplete={() => setShowIntro(false)} />}
+      {/* Opening cinematic loader (< 3s) */}
+      {showIntro && <IntroLoader onComplete={handleIntroComplete} />}
 
       {/* Full-screen 3D Galaxy & Nebulas (with lightweight Canvas 2D fallback) */}
       <GalaxyBackground phase={snapshot.phase} remainingMsRef={remainingMsRef} />
@@ -221,7 +226,7 @@ export default function App() {
         hidden={snapshot.phase === 'final' || showIntro}
       />
 
-      {/* Subtle Preview Mode badge (strictly hidden from normal visitors) */}
+      {/* Subtle Preview Mode badge (only shown if ?preview=true is explicitly passed) */}
       {modeFlags.preview && (
         <div
           className="fixed top-4 left-4 sm:top-6 sm:left-6 z-50 safe-pad-top flex items-center gap-2 rounded-full px-3 py-1.5 glass-panel border border-[#00D9FF]/35 text-[10px] font-display uppercase tracking-[0.2em] text-[#00D9FF]"
@@ -231,7 +236,7 @@ export default function App() {
           <span>Preview</span>
           <button
             type="button"
-            onClick={handleRestartPreview}
+            onClick={startFreshCountdown}
             className="ml-1 underline underline-offset-2 text-[#F8FAFC]/80 hover:text-white cursor-pointer"
           >
             Restart 15s
@@ -239,7 +244,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Main Countdown Hero (fades cleanly out at final 10s and midnight) */}
+      {/* Main Countdown Hero (fades cleanly out at final 10s and celebration) */}
       {snapshot.phase !== 'celebrating' && (
         <HeroSection
           snapshot={snapshot}
@@ -254,7 +259,7 @@ export default function App() {
         active={snapshot.phase === 'final'}
       />
 
-      {/* Midnight Celebration Sequence (0.0s -> 3.5s) & Emotional Message */}
+      {/* Celebration Sequence (0.0s -> 3.5s) & Emotional Message */}
       {snapshot.phase === 'celebrating' && (
         <YearTransformation
           sequenceKey={sequenceKey}
@@ -266,7 +271,7 @@ export default function App() {
           <GreetingMessage
             greetingName={greetingName}
             onOpenWish={() => setWishOpen(true)}
-            onReplay={handleReplay}
+            onReplay={startFreshCountdown}
           />
         </YearTransformation>
       )}
